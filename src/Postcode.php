@@ -13,6 +13,13 @@ final class Postcode
 {
     public const LENGTH = 11;
 
+    /** The 37 state codes NIPOST issues, in order, as /v1/reference/states lists them. */
+    public const STATES = [
+        'AB', 'AD', 'AK', 'AN', 'BA', 'BE', 'BR', 'BY', 'CR', 'DE', 'EB', 'ED', 'EK', 'EN', 'FC', 'GM',
+        'IM', 'JI', 'KD', 'KE', 'KG', 'KN', 'KT', 'KW', 'LA', 'NA', 'NI', 'OG', 'ON', 'OS', 'OY', 'PL',
+        'RI', 'SK', 'TA', 'YB', 'ZA',
+    ];
+
     /** Each segment's offset and width, widest area first. */
     public const SEGMENTS = [
         'state' => [0, 2],
@@ -24,7 +31,6 @@ final class Postcode
 
     // \A and \z, not ^ and $: $ also matches before a trailing newline.
     private const SHAPES = [
-        'state' => '/\A[A-Z]{2}\z/',
         'lga' => '/\A[0-9]{2}\z/',
         'district' => '/\A[A-Z0-9]{3}\z/',
         'area' => '/\A[A-Z]{2}\z/',
@@ -184,7 +190,10 @@ final class Postcode
         foreach (self::SEGMENTS as $name => [$start, $width]) {
             $part = substr($compact, $start, $width);
             // 00 is never issued.
-            if (preg_match(self::SHAPES[$name], $part) !== 1 || $part === '00') {
+            $ok = $name === 'state'
+                ? in_array($part, self::STATES, true)
+                : preg_match(self::SHAPES[$name], $part) === 1 && $part !== '00';
+            if (!$ok) {
                 return ParseError::segment($name);
             }
         }
