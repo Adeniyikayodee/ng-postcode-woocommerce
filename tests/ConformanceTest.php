@@ -20,6 +20,12 @@ final class ConformanceTest extends TestCase
         return array_map(static fn(array $case): array => [$case], $cases);
     }
 
+    public function testStatesAreTheSharedList(): void
+    {
+        $spec = json_decode(file_get_contents(__DIR__ . '/../spec/vectors.json'), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame($spec['states'], Postcode::STATES);
+    }
+
     /** @param Postcode|Corrected|ParseError $result */
     private static function outcome($result): array
     {
